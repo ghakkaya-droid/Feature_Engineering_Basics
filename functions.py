@@ -54,6 +54,18 @@ def value_counter(data:pd.DataFrame,col):
     print(f"Unique value count: {len(data[col].value_counts())}")
     print("-"*100)
 
+def value_counter_df(data:pd.DataFrame):
+    unique_list = []
+    for col in data.columns:
+        unique_count = data[col].nunique()
+        unique_list.append({
+            "column":col,
+            "unique_count":unique_count
+        })
+    unique_df = pd.DataFrame(unique_list)
+    print(unique_df)
+    return unique_df
+
 def numeric_encoding (data:pd.DataFrame,col):
     print("{col} column unique values:")
     print(data[col].value_counts())
@@ -75,3 +87,12 @@ def calculate_model_metrics_cls (true,predict):
     acc_score = accuracy_score(true,predict)
     conf_matrix = confusion_matrix(true,predict)
     return cls_report,acc_score,conf_matrix 
+
+def correlation_for_dropping(df,threshold):
+    column_to_drop = set()
+    corr = df.corr()
+    for i in range(len(corr.columns)):
+        for j in range(i):
+            if abs(corr.iloc[i,j]) > threshold:
+                column_to_drop.add(corr.columns[i])
+    return column_to_drop
